@@ -207,60 +207,6 @@ class BaseAgent:
         "GFS",
     ]
 
-    # Default SSE 50 stock symbols (A-shares)
-    DEFAULT_SSE50_SYMBOLS = [
-        "600519.SH",
-        "601318.SH",
-        "600036.SH",
-        "601899.SH",
-        "600900.SH",
-        "601166.SH",
-        "600276.SH",
-        "600030.SH",
-        "603259.SH",
-        "688981.SH",
-        "688256.SH",
-        "601398.SH",
-        "688041.SH",
-        "601211.SH",
-        "601288.SH",
-        "601328.SH",
-        "688008.SH",
-        "600887.SH",
-        "600150.SH",
-        "601816.SH",
-        "601127.SH",
-        "600031.SH",
-        "688012.SH",
-        "603501.SH",
-        "601088.SH",
-        "600309.SH",
-        "601601.SH",
-        "601668.SH",
-        "603993.SH",
-        "601012.SH",
-        "601728.SH",
-        "600690.SH",
-        "600809.SH",
-        "600941.SH",
-        "600406.SH",
-        "601857.SH",
-        "601766.SH",
-        "601919.SH",
-        "600050.SH",
-        "600760.SH",
-        "601225.SH",
-        "600028.SH",
-        "601988.SH",
-        "688111.SH",
-        "601985.SH",
-        "601888.SH",
-        "601628.SH",
-        "601600.SH",
-        "601658.SH",
-        "600048.SH",
-    ]
-
     def __init__(
         self,
         signature: str,
@@ -283,7 +229,7 @@ class BaseAgent:
         Args:
             signature: Agent signature/name
             basemodel: Base model name
-            stock_symbols: List of stock symbols, defaults to NASDAQ 100 or SSE 50 based on market
+            stock_symbols: List of stock symbols, defaults to NASDAQ 100 for US market
             mcp_config: MCP tool configuration, including port and URL information
             log_path: Log path, defaults to ./data/agent_data
             max_steps: Maximum reasoning steps
@@ -301,7 +247,13 @@ class BaseAgent:
 
         # Auto-select stock symbols based on market if not provided
         if stock_symbols is None:
-            self.stock_symbols = self.DEFAULT_SSE50_SYMBOLS if market == "cn" else self.DEFAULT_STOCK_SYMBOLS
+            if market == "cn":
+                # Import A-shares symbols when needed
+                from prompts.agent_prompt import all_sse_50_symbols
+                self.stock_symbols = all_sse_50_symbols
+            else:
+                # Default to US NASDAQ 100
+                self.stock_symbols = self.DEFAULT_STOCK_SYMBOLS
         else:
             self.stock_symbols = stock_symbols
 
